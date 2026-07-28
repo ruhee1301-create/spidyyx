@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission: Across the Universe</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Caveat:wght@700&family=Montserrat:wght@400;600;700&display=swap');
+
+        :root {
+            --spidey-red: #e62429;
+            --spidey-blue: #005a9c;
+            --gwen-pink: #ff66b2;
+            --gwen-teal: #00f2fe;
+            --dark-bg: #0a0a12;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Common Screen Styles */
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: radial-gradient(circle, #1a1a2e 0%, #0a0a12 100%);
+            padding: 60px 20px;
+            box-sizing: border-box;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        /* Spider-Web Overlay Background */
+        .web-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .content-wrap {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Corner Spider Stickers */
+        .corner-sticker {
+            position: fixed;
+            width: 70px;
+            height: 70px;
+            z-index: 50;
+            opacity: 0.85;
+            pointer-events: none;
+            filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.4));
+        }
+        .top-left { top: 15px; left: 15px; transform: rotate(-15deg); }
+        .top-right { top: 15px; right: 15px; transform: rotate(15deg); }
+        .bottom-left { bottom: 15px; left: 15px; transform: rotate(-45deg); }
+        .bottom-right { bottom: 15px; right: 15px; transform: rotate(45deg); }
+
+        /* Typography */
+        h1 {
+            font-family: 'Bangers', cursive;
+            font-size: 3.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-shadow: 4px 4px 0px var(--spidey-red), -2px -2px 0px var(--spidey-blue);
+            color: #fff;
+        }
+
+        .mission-title {
+            font-family: 'Bangers', cursive;
+            font-size: 3rem;
+            color: var(--gwen-teal);
+            text-shadow: 3px 3px 0px var(--spidey-blue);
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .mission-objective {
+            font-family: 'Bangers', cursive;
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 30px;
+            border-bottom: 3px dashed var(--gwen-pink);
+            padding-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        /* Action Buttons */
+        .btn {
+            font-family: 'Bangers', cursive;
+            font-size: 1.8rem;
+            padding: 12px 35px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.1s ease-in-out;
+            margin-top: 15px;
+            position: relative;
+        }
+
+        .btn-primary {
+            background-color: var(--gwen-pink);
+            color: white;
+            box-shadow: 4px 4px 0px var(--spidey-blue);
+            transform: translate(0, 0);
+        }
+
+        .btn-primary:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--spidey-blue);
+        }
+
+        .btn-primary:active {
+            transform: translate(4px, 4px) !important;
+            box-shadow: 0px 0px 0px var(--spidey-blue) !important;
+        }
+
+        /* Lock Card */
+        .lock-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 15px;
+            border: 2px dashed var(--gwen-pink);
+            box-shadow: 0 0 20px rgba(255, 102, 178, 0.2);
+            backdrop-filter: blur(10px);
+            width: 100%;
+        }
+
+        input[type="password"] {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            border: 2px solid var(--spidey-blue);
+            border-radius: 5px;
+            background: #111;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            width: 80%;
+            max-width: 250px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .error-msg {
+            color: var(--spidey-red);
+            font-weight: bold;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* Envelope Layout */
+        .envelope-wrapper {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background-color: #f2f2f2;
+            margin: 30px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        .envelope-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid var(--gwen-pink);
+            transform-origin: top;
+            transition: transform 0.4s ease-in-out;
+            z-index: 4;
+        }
+        .envelope-wrapper.open::before {
+            transform: rotateX(180px);
+            z-index: 1;
+            border-top-color: #d15292;
+        }
+        .envelope-text {
+            font-family: 'Bangers', cursive;
+            color: #333;
+            font-size: 1.5rem;
+            z-index: 3;
+            letter-spacing: 1px;
+        }
+
+        /* Cards & Letters */
+        .letter-card {
+            display: none;
+            background: #fffdf0;
+            color: #222;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: left;
+            width: 100%;
+            border-left: 5px solid var(--spidey-red);
+            position: relative;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            box-sizing: border-box;
+        }
+        .letter-card.reveal {
+            display: block;
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Polaroid Scrapbook Layout */
+        .scrapbook-container {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .polaroid {
+            background: white;
+            padding: 12px 12px 22px 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+            transform: rotate(-2deg);
+            transition: transform 0.3s ease;
+            width: 42%;
+            min-width: 200px;
+            box-sizing: border-box;
+        }
+        .polaroid:nth-child(even) { transform: rotate(3deg); }
+        .polaroid:hover { transform: scale(1.05) rotate(0deg); z-index: 10; }
+        .polaroid img, .polaroid video { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border: 1px solid #ddd; display: block; background: #000; }
+        .polaroid-caption { font-family: 'Caveat', cursive; color: #222; font-size: 1.4rem; margin-top: 10px; text-align: center; word-wrap: break-word; }
+
+        /* Scratch Card Grid Layout */
+        .scratch-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            margin-top: 25px;
+            box-sizing: border-box;
+        }
+
+        .scratch-card {
+            background: #151525;
+            border: 2px solid var(--spidey-blue);
+            border-radius: 10px;
+            height: 140px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: border-color 0.3s;
+        }
+
+        .scratch-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--spidey-red) 0%, #7a1215 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            font-family: 'Bangers', cursive;
+            font-size: 1.4rem;
+            color: white;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0px #000;
+            border-radius: 8px;
+        }
+
+        .scratch-cover span {
+            font-size: 0.9rem;
+            font-family: 'Montserrat', sans-serif;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .scratch-content {
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            color: #fff;
+            line-height: 1.3;
+            text-align: center;
+            z-index: 2;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.4s ease 0.2s, transform 0.4s ease 0.2s;
+            width: 100%;
+        }
+
+        .scratch-card.revealed {
+            border-color: var(--gwen-teal);
+        }
+
+        .scratch-card.revealed .scratch-cover {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .scratch-card.revealed .scratch-content {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Playlist Styles */
+        .playlist-track {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(0, 242, 254, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: left;
+        }
+        .playlist-note {
+            font-family: 'Caveat', cursive;
+            font-size: 1.6rem;
+            color: var(--gwen-pink);
+            margin-top: 12px;
+            line-height: 1.3;
+            padding-left: 5px;
+            border-left: 3px solid var(--spidey-red);
+        }
+
+        /* Success Banners */
+        .success-banner {
+            display: none;
+            background: rgba(0, 242, 254, 0.1);
+            border: 2px solid var(--gwen-teal);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Universe End Screens */
+        .universe-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #05050a;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2s ease-in-out;
+        }
+        .universe-text {
+            font-family: 'Caveat', cursive;
+            font-size: 3.5rem;
+            color: white;
+            text-shadow: 0 0 15px var(--gwen-pink);
+            opacity: 0;
+            transform: scale(0.9);
+            padding: 20px;
+            text-align: center;
+            position: absolute;
+            width: 90%;
+            max-width: 600px;
+            transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out;
+        }
+
+        #music-container {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            top: -100px;
+            left: -100px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STICKERS -->
+    <svg class="corner-sticker top-left" viewBox="0 0 100 100">
+        <path d="M0,0 L100,0 M0,0 L0,100 M0,0 L70,70 M0,30 Q30,30 30,0 M0,60 Q60,60 60,0 M0,85 Q85,85 85,0" stroke="#00f2fe" stroke-width="2" fill="none"/>
+    </svg>
+    <svg class="corner-sticker top-right" viewBox="0 0 100 100">
+        <path d="M100,0 L0,0 M100,0 L100,100 M100,0 L30,70 M100,30 Q70,30 70,0 M100,60 Q40,40 40,0" stroke="#ff66b2" stroke-width="2" fill="none"/>
+    </svg>
+    <svg class="corner-sticker bottom-left" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="30" fill="none" stroke="#e62429" stroke-width="2"/>
+        <path d="M20,50 L80,50 M50,20 L50,80 M28,28 L72,72 M28,72 L72,28" stroke="#e62429" stroke-width="1.5"/>
+    </svg>
+    <svg class="corner-sticker bottom-right" viewBox="0 0 100 100">
+        <path d="M100,100 L0,100 M100,100 L100,0 M100,100 L30,30" stroke="#00f2fe" stroke-width="2" fill="none"/>
+    </svg>
+
+    <!-- YouTube Music Container -->
+    <div id="music-container">
+        <div id="yt-player"></div>
+    </div>
+
+    <!-- SCREEN 1: HOME PAGE -->
+    <div id="home-screen" class="screen active">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h1>ALERT: MULTIVERSE BREACH</h1>
+            <p>A hidden dimension has been locked just for you. Access is restricted to one specific Birthday Hero.</p>
+            <button class="btn btn-primary" onclick="initMusic(); nextScreen('lock-screen')">Initialize Access</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: LOCK SCREEN -->
+    <div id="lock-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <div class="lock-card">
+                <h1 style="font-size: 2.5rem; text-shadow: none; color: var(--gwen-teal);">IDENTITY VERIFICATION</h1>
+                <p>Enter the secret password to unlock your missions:</p>
+                <input type="password" id="password-input" placeholder="Hint: your nickname">
+                <br>
+                <button class="btn btn-primary" style="background-color: var(--spidey-blue); box-shadow: 4px 4px 0px var(--spidey-red);" onclick="checkPassword()">Verify Hero</button>
+                <div id="error-message" class="error-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: MISSION 1 INTRO -->
+    <div id="mission1-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title">MISSION 01</h2>
+            <div class="mission-objective">OBJECTIVE: Make the Birthday Boy Smile</div>
+            <p>Your first task across the Spider-Verse is simple, yet highly classified. Click below to retrieve your objective briefs.</p>
+            <button class="btn btn-primary" onclick="nextScreen('envelope-screen')">Enter Mission</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: THE ENVELOPE & LETTER -->
+    <div id="envelope-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="font-size: 2rem;">CLASSIFIED ENVELOPE DETECTED</h2>
+            <p id="envelope-instruction">Click the envelope below to open your customized letter.</p>
+            
+            <div id="envelope" class="envelope-wrapper" onclick="openEnvelope()">
+                <div class="envelope-text">FOR YOUR EYES ONLY 🕸️</div>
+            </div>
+
+            <div id="letter" class="letter-card">
+                <h3 style="font-family: 'Bangers', cursive; font-size: 2rem; color: var(--spidey-red); margin-top: 0; letter-spacing: 1px;">Hyy cutu ❤️</h3>
+                <p style="color: #333; font-size: 1.1rem; line-height: 1.6; font-weight: 400;">
+                    Happiest Birthday to you 🥳<br><br>
+                    I hope this year brings you lots of happiness and opportunities for you 💓. I wish I was there on your special day but here is my cute little attempt to make your day special.<br><br>
+                    So yes Cheers to my superhero 🥂
+                </p>
+                <p style="text-align: right; font-weight: 600; color: var(--spidey-blue); font-size: 1.2rem;">I love you my world 🌎</p>
+                
+                <button class="btn btn-primary" style="width: 100%;" onclick="completeMission1()">Finish Reading</button>
+            </div>
+
+            <div id="success-1" class="success-banner">
+                <h2 style="font-family: 'Bangers', cursive; color: var(--gwen-teal); margin: 0; font-size: 2.5rem; letter-spacing: 1px;">CONGRATULATIONS!</h2>
+                <p style="margin: 5px 0 20px 0;">You successfully completed Mission 1.</p>
+                <button class="btn btn-primary" style="background-color: var(--spidey-blue); box-shadow: 4px 4px 0px var(--gwen-pink);" onclick="nextScreen('mission2-screen')">Proceed to Mission 2</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 5: MISSION 2 INTRO -->
+    <div id="mission2-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="color: var(--gwen-pink); text-shadow: 3px 3px 0px var(--spidey-red);">MISSION 02</h2>
+            <div class="mission-objective" style="border-color: var(--gwen-teal);">OBJECTIVE: Core Memory Retrieval</div>
+            <p>Scanning timeline for fixed points in our universe... Accessing private multimedia archives.</p>
+            <button class="btn btn-primary" style="background-color: var(--gwen-teal); color: black; box-shadow: 4px 4px 0px var(--spidey-blue);" onclick="nextScreen('memory-screen')">Open Memory Bank</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 6: PHOTO SCRAPBOOK PAGE -->
+    <div id="memory-screen" class="screen" style="justify-content: flex-start;">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="font-size: 2.2rem;">OUR MULTIVERSE TIMELINE 📸</h2>
+            <p>A collection of our favorite images, moments, and clips gathered across realities.</p>
+
+            <div class="scrapbook-container">
+                <div class="polaroid">
+                    <img src="https://i.ibb.co/CK3jmpJx/spider-verse-img-01.jpg" alt="Memory 1">
+                    <div class="polaroid-caption">where it all started❤️🧿</div>
+                </div>
+                <div class="polaroid">
+                    <img src="https://i.ibb.co/hxjX2FHY/spider-verse-img-02.jpg" alt="Memory 2">
+                    <div class="polaroid-caption">cutest boy i have ever seen😽</div>
+                </div>
+                <div class="polaroid">
+                    <img src="https://i.ibb.co/H0NBKrx/spider-verse-img-03.jpg" alt="Memory 3">
+                    <div class="polaroid-caption">my darlinnngggg😭💘</div>
+                </div>
+                <div class="polaroid">
+                    <img src="https://i.ibb.co/5x6SvJ52/SPIDER-VERSE-IMG-4.jpg" alt="Memory 4">
+                    <div class="polaroid-caption">our first photo , not perfect but special🥹</div>
+                </div>
+                <div class="polaroid">
+                    <img src="https://i.ibb.co/XxQY30m7/spider-verse-img-05.jpg" alt="Memory 5">
+                    <div class="polaroid-caption">blessed w the best ❤️</div>
+                </div>
+            </div>
+
+            <button id="mission2-finish-btn" class="btn btn-primary" style="width: 100%; margin-top: 40px;" onclick="completeMission2()">Complete Mission 2</button>
+
+            <div id="success-2" class="success-banner">
+                <h2 style="font-family: 'Bangers', cursive; color: var(--gwen-pink); margin: 0; font-size: 2.5rem; letter-spacing: 1px;">MISSION 2 CLEARED!</h2>
+                <p style="margin: 5px 0 20px 0;">Memories safely secured in the archive.</p>
+                <button class="btn btn-primary" style="background-color: var(--gwen-teal); color: black; box-shadow: 4px 4px 0px var(--gwen-pink);" onclick="nextScreen('mission3-screen')">Proceed to Mission 3</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 7: MISSION 3 INTRO -->
+    <div id="mission3-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="color: var(--gwen-teal); text-shadow: 3px 3px 0px var(--gwen-pink);">MISSION 03</h2>
+            <div class="mission-objective" style="border-color: var(--spidey-red);">OBJECTIVE: Decrypting the Web Connections</div>
+            <p>6 hidden signal modules intercepted across our dimensional thread. Tap each grid module to reveal why I love you.</p>
+            <button class="btn btn-primary" style="background-color: var(--spidey-blue); box-shadow: 4px 4px 0px var(--gwen-teal);" onclick="nextScreen('scratch-screen')">Access Vector Shields</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 8: INTERACTIVE SCRATCH GRID PAGE -->
+    <div id="scratch-screen" class="screen" style="justify-content: flex-start;">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="font-size: 2.2rem;">SPIDEY VECTOR SHIELDS 🕸️</h2>
+            <p style="margin-bottom: 5px;">Tap cards to break the defensive webs and read what's underneath!</p>
+            <div id="scratch-progress" style="font-family: 'Bangers', cursive; color: var(--gwen-pink); font-size: 1.3rem; letter-spacing: 1px;">Modules cleared: 0 / 6</div>
+
+            <div class="scratch-grid">
+                <div class="scratch-card" onclick="revealCard(this)">
+                    <div class="scratch-cover">NODE 01 <span>Tap to Scan</span></div>
+                    <div class="scratch-content">I love how your light lights me up 💡✨</div>
+                </div>
+                <div class="scratch-card" onclick="revealCard(this)">
+                    <div class="scratch-cover">NODE 02 <span>Tap to Scan</span></div>
+                    <div class="scratch-content">I love your voice - it calms me like nothing else 🎙️😌</div>
+                </div>
+                <div class="scratch-card" onclick="revealCard(this)">
+                    <div class="scratch-cover">NODE 03 <span>Tap to Scan</span></div>
+                    <div class="scratch-content">I love your heart - so big and incredibly kind 🫶🏻❤️</div>
+                </div>
+                <div class="scratch-card" onclick="revealCard(this)">
+                    <div class="scratch-cover">NODE 04 <span>Tap to Scan</span></div>
+                    <div class="scratch-content">I love how you never make me feel alone over the distance 🌐💖</div>
+                </div>
+                <div class="scratch-card" onclick="revealCard(this)">
+                    <div class="scratch-cover">NODE 05 <span>Tap to Scan</span></div>
+                    <div class="scratch-content">I love how you make me feel beautiful, even when I'm insecure 🙈✨</div>
+                </div>
+                <div class="scratch-card" onclick="revealCard(this)">
+                    <div class="scratch-cover">NODE 06 <span>Tap to Scan</span></div>
+                    <div class="scratch-content">I love your patience with me, how you handle me and my overthinking 🥹🧠</div>
+                </div>
+            </div>
+
+            <button id="mission3-finish-btn" class="btn btn-primary" style="width: 100%; margin-top: 35px; display:none;" onclick="completeMission3()">Secure Data Feeds</button>
+
+            <div id="success-3" class="success-banner" style="border-color: var(--gwen-teal);">
+                <h2 style="font-family: 'Bangers', cursive; color: var(--gwen-teal); margin: 0; font-size: 2.5rem; letter-spacing: 1px;">SHIELDS DECRYPTED!</h2>
+                <p style="margin: 5px 0 20px 0;">All 6 vector links fully structural and integrated.</p>
+                <button class="btn btn-primary" style="background-color: var(--gwen-pink); box-shadow: 4px 4px 0px var(--spidey-blue);" onclick="nextScreen('mission4-screen')">Proceed to Mission 4</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 9: MISSION 4 INTRO -->
+    <div id="mission4-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="color: var(--gwen-teal); text-shadow: 3px 3px 0px var(--spidey-red);">MISSION 04</h2>
+            <div class="mission-objective" style="border-color: var(--spidey-blue);">OBJECTIVE: Different Sides of Tiduuu</div>
+            <p>Intercepting audio logs across the dimensional grid. Discovering every variation of Tiduuu.</p>
+            <button class="btn btn-primary" style="background-color: var(--spidey-red); box-shadow: 4px 4px 0px var(--gwen-teal);" onclick="nextScreen('tiduuu-sides-screen')">Intercept Audio Logs</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 10: MISSION 4 AUDIO SCRAPBOOK -->
+    <div id="tiduuu-sides-screen" class="screen" style="justify-content: flex-start;">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="font-size: 2.2rem; color: var(--spidey-red); text-shadow: 3px 3px 0px var(--gwen-pink);">DIFFERENT SIDES OF TIDUUU 🎧</h2>
+            <p>A compilation of direct voice updates intercepted from your reality stream.</p>
+
+            <div class="scrapbook-container">
+                <div class="polaroid">
+                    <video controls preload="auto" onplay="pauseBgMusic()" onpause="resumeBgMusic()" onended="resumeBgMusic()">
+                        <source src="https://files.catbox.moe/w5mqpu.mp4" type="video/mp4">
+                    </video>
+                    <div class="polaroid-caption">GOATED WORDS PART 01</div>
+                </div>
+                <div class="polaroid">
+                    <video controls preload="auto" onplay="pauseBgMusic()" onpause="resumeBgMusic()" onended="resumeBgMusic()">
+                        <source src="https://files.catbox.moe/0dco3f.mp4" type="video/mp4">
+                    </video>
+                    <div class="polaroid-caption">GOATED WORDS PART 02</div>
+                </div>
+                <div class="polaroid">
+                    <video controls preload="auto" onplay="pauseBgMusic()" onpause="resumeBgMusic()" onended="resumeBgMusic()">
+                        <source src="https://files.catbox.moe/u27cb5.mp4" type="video/mp4">
+                    </video>
+                    <div class="polaroid-caption">Personal spotiffy 😚</div>
+                </div>
+                <div class="polaroid">
+                    <video controls preload="auto" onplay="pauseBgMusic()" onpause="resumeBgMusic()" onended="resumeBgMusic()">
+                        <source src="https://files.catbox.moe/xerv56.mp4" type="video/mp4">
+                    </video>
+                    <div class="polaroid-caption">DRAMEBAAZ 😋🙈</div>
+                </div>
+                <div class="polaroid">
+                    <video controls preload="auto" onplay="pauseBgMusic()" onpause="resumeBgMusic()" onended="resumeBgMusic()">
+                        <source src="https://files.catbox.moe/5sl2q9.mp4" type="video/mp4">
+                    </video>
+                    <div class="polaroid-caption">Raja gujjar who? 😭</div>
+                </div>
+                <div class="polaroid">
+                    <video controls preload="auto" onplay="pauseBgMusic()" onpause="resumeBgMusic()" onended="resumeBgMusic()">
+                        <source src="https://files.catbox.moe/52rxhz.mp4" type="video/mp4">
+                    </video>
+                    <div class="polaroid-caption">Ruhiipaglu&lt;3</div>
+                </div>
+                <div class="polaroid">
+                    <video controls preload="auto" onplay="pauseBgMusic()" onpause="resumeBgMusic()" onended="resumeBgMusic()">
+                        <source src="https://files.catbox.moe/84x4ww.mp4" type="video/mp4">
+                    </video>
+                    <div class="polaroid-caption">My favourite 🫶🏻 🤭</div>
+                </div>
+            </div>
+
+            <button id="mission4-finish-btn" class="btn btn-primary" style="width: 100%; margin-top: 40px; background-color: var(--gwen-pink);" onclick="completeMission4()">Complete Mission 4</button>
+
+            <div id="success-4" class="success-banner" style="border-color: var(--gwen-pink);">
+                <h2 style="font-family: 'Bangers', cursive; color: var(--gwen-pink); margin: 0; font-size: 2.5rem; letter-spacing: 1px;">MISSION COMPLETED</h2>
+                <p style="margin: 5px 0 20px 0;">All encrypted files fully unarchived.</p>
+                <button class="btn btn-primary" style="background-color: var(--gwen-teal); color: black; box-shadow: 4px 4px 0px var(--spidey-blue);" onclick="nextScreen('mission5-screen')">Proceed to Mission 5</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 11: MISSION 5 INTRO -->
+    <div id="mission5-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="color: var(--spidey-red); text-shadow: 3px 3px 0px var(--gwen-teal);">MISSION 05</h2>
+            <div class="mission-objective" style="border-color: var(--spidey-blue);">OBJECTIVE: Synchronize Beats</div>
+            <p>Every universe needs its perfect soundtrack. Tuning into the radio frequencies that sing about you.</p>
+            <button class="btn btn-primary" style="background-color: var(--spidey-blue); box-shadow: 4px 4px 0px var(--gwen-teal);" onclick="nextScreen('playlist-screen')">Load Radio Waves</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 12: THE PLAYLIST & MESSAGES PAGE -->
+    <div id="playlist-screen" class="screen" style="justify-content: flex-start;">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="font-size: 2.5rem;">TUNED TO YOUR FREQUENCY 🎵</h2>
+            <p style="margin-bottom: 30px;">A playlist gathered across realities just for you.</p>
+
+            <div class="playlist-track">
+                <iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/0dLbrlAVPPjpPqnYfmJsWk?utm_source=generator" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                <div class="playlist-note">"our first song"</div>
+            </div>
+
+            <div class="playlist-track">
+                <iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/0ku4NlnENAuhWyYnKfI4DA?utm_source=generator" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                <div class="playlist-note">"our fav song"</div>
+            </div>
+
+            <div class="playlist-track">
+                <iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/1OoMwHVaKWG2Ak3rbEqw4W?utm_source=generator" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                <div class="playlist-note">"my feelings for youu"</div>
+            </div>
+
+            <button id="mission5-finish-btn" class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="completeMission5()">Complete Mission 5</button>
+
+            <div id="success-5" class="success-banner">
+                <h2 style="font-family: 'Bangers', cursive; color: var(--gwen-teal); margin: 0; font-size: 2.5rem; letter-spacing: 1px;">MISSION 5 COMPLETE!</h2>
+                <p style="margin: 5px 0 20px 0;">Frequencies synced beautifully.</p>
+                <button class="btn btn-primary" style="background-color: var(--spidey-red); box-shadow: 4px 4px 0px var(--gwen-teal);" onclick="nextScreen('final-envelope-screen')">Open Final Envelope</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 13: FINAL ENVELOPE -->
+    <div id="final-envelope-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h2 class="mission-title" style="font-size: 2.2rem; color: var(--gwen-pink); text-shadow: 3px 3px 0px var(--spidey-blue);">FINAL DATA NODE DECRYPTED</h2>
+            <p>You've completed all missions! A final encrypted envelope container awaits.</p>
+            
+            <div id="final-envelope" class="envelope-wrapper">
+                <div class="envelope-text">CORE DECREE UNLOCKED 🕸️</div>
+            </div>
+
+            <button id="envelope-open-btn" class="btn btn-primary" style="background-color: var(--spidey-red); box-shadow: 4px 4px 0px var(--gwen-teal);" onclick="openFinalEnvelope()">Open Envelope</button>
+
+            <div id="final-letter" class="letter-card" style="border-left: 5px solid var(--gwen-pink);">
+                <h3 style="font-family: 'Bangers', cursive; font-size: 2rem; color: var(--gwen-pink); margin-top: 0; letter-spacing: 1px;">To my man...</h3>
+                <p style="color: #333; font-size: 1.1rem; line-height: 1.7; font-weight: 400;">
+                    When I look at you I don't just see the man I love, I see someone strong, patient and steady even on days when everything feels heavy. I notice how hard you work, how much you carry, and how you still find a way to show love. <br><br>
+                    I see you and respect you more than you know. I believe in you completely. I'm here, always and I hope you never forget how much you mean to me.
+                </p>
+                <p style="text-align: right; font-weight: 600; color: var(--spidey-red); font-size: 1.2rem;">Everyone needs a superhero and you are mine. 🥹❤️</p>
+                
+                <button class="btn btn-primary" style="width: 100%;" onclick="showRuhiiConfession()">Finish Reading</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 14: CONFESSION SCREEN -->
+    <div id="confession-screen" class="screen">
+        <div class="web-bg"></div>
+        <div class="content-wrap">
+            <h1 style="font-size: 3.2rem; line-height: 1.3;">
+                RUHII LOVES YOU MORE THAN ANYTHING
+            </h1>
+            <p style="margin-top: 20px; font-size: 1.1rem; color: #fff;">Click below to anchor your coordinates into the timeline forever.</p>
+            <button class="btn btn-primary" style="box-shadow: 4px 4px 0px white;" onclick="showUltimateUniverseText()">Establish Vector Connection</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 15: FINALE SCREEN WITH SEQUENCED TEXT -->
+    <div id="ultimate-universe-screen" class="universe-screen">
+        <div id="universeTxt1" class="universe-text">tiduuu</div>
+        <div id="universeTxt2" class="universe-text">i love you 3000 &lt;3</div>
+        <div id="universeTxt3" class="universe-text">I will find you in every universe</div>
+    </div>
+
+    <!-- YouTube IFrame API Script -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        let player;
+        let isMusicInitialized = false;
+        let revealedCardsCount = 0;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                height: '0',
+                width: '0',
+                videoId: 'GhQxrCrVSyw',
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': 'GhQxrCrVSyw' 
+                },
+                events: {
+                    'onReady': (e) => e.target.setVolume(50)
+                }
+            });
+        }
+
+        function initMusic() {
+            if (!isMusicInitialized && player && typeof player.playVideo === 'function') {
+                player.playVideo();
+                isMusicInitialized = true;
+            }
+        }
+
+        function pauseBgMusic() {
+            if (player && typeof player.pauseVideo === 'function') {
+                player.pauseVideo();
+            }
+        }
+
+        function resumeBgMusic() {
+            const currentActive = document.querySelector('.screen.active');
+            if (currentActive && player && typeof player.playVideo === 'function') {
+                player.playVideo();
+            }
+        }
+
+        function nextScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            const target = document.getElementById(screenId);
+            if(target) target.classList.add('active');
+            window.scrollTo(0, 0);
+            resumeBgMusic();
+        }
+
+        function checkPassword() {
+            const enteredPassword = document.getElementById('password-input').value;
+            const correctPassword = "tiduuu"; 
+
+            if (enteredPassword.toLowerCase() === correctPassword.toLowerCase()) {
+                nextScreen('mission1-screen');
+            } else {
+                document.getElementById('error-message').innerText = "❌ Access Denied. Wrong Spider-Sense!";
+            }
+        }
+
+        function openEnvelope() {
+            const env = document.getElementById('envelope');
+            env.classList.add('open');
+            setTimeout(() => {
+                env.style.display = 'none';
+                document.getElementById('envelope-instruction').style.display = 'none';
+                document.getElementById('letter').classList.add('reveal');
+            }, 600);
+        }
+
+        function completeMission1() {
+            document.getElementById('letter').style.display = 'none';
+            document.getElementById('success-1').style.display = 'block';
+        }
+
+        function completeMission2() {
+            document.querySelector('#memory-screen .scrapbook-container').style.display = 'none';
+            document.getElementById('mission2-finish-btn').style.display = 'none';
+            document.getElementById('success-2').style.display = 'block';
+        }
+
+        function revealCard(cardElement) {
+            if (!cardElement.classList.contains('revealed')) {
+                cardElement.classList.add('revealed');
+                revealedCardsCount++;
+                updateScratchProgress();
+            }
+        }
+
+        function updateScratchProgress() {
+            document.getElementById('scratch-progress').innerText = `Modules cleared: ${revealedCardsCount} / 6`;
+            if (revealedCardsCount >= 6) {
+                document.getElementById('mission3-finish-btn').style.display = "block";
+            }
+        }
+
+        function completeMission3() {
+            document.querySelector('#scratch-screen .scratch-grid').style.display = 'none';
+            document.getElementById('scratch-progress').style.display = 'none';
+            document.getElementById('mission3-finish-btn').style.display = 'none';
+            document.getElementById('success-3').style.display = 'block';
+        }
+
+        function completeMission4() {
+            document.querySelector('#tiduuu-sides-screen .scrapbook-container').style.display = 'none';
+            document.getElementById('mission4-finish-btn').style.display = 'none';
+            document.getElementById('success-4').style.display = 'block';
+        }
+
+        function completeMission5() {
+            document.querySelectorAll('.playlist-track').forEach(track => track.style.display = 'none');
+            document.getElementById('mission5-finish-btn').style.display = 'none';
+            document.getElementById('success-5').style.display = 'block';
+        }
+
+        function openFinalEnvelope() {
+            const env = document.getElementById('final-envelope');
+            const btn = document.getElementById('envelope-open-btn');
+            env.classList.add('open');
+            
+            setTimeout(() => {
+                env.style.display = 'none';
+                if(btn) btn.style.display = 'none';
+                document.getElementById('final-letter').classList.add('reveal');
+            }, 600);
+        }
+
+        function showRuhiiConfession() {
+            nextScreen('confession-screen');
+        }
+
+        function showUltimateUniverseText() {
+            const finalScreen = document.getElementById('ultimate-universe-screen');
+            const txt1 = document.getElementById('universeTxt1');
+            const txt2 = document.getElementById('universeTxt2');
+            const txt3 = document.getElementById('universeTxt3');
+
+            if(finalScreen) {
+                finalScreen.style.opacity = "1";
+                finalScreen.style.pointerEvents = "auto";
+            }
+
+            // 1. Fade in "tiduuu"
+            setTimeout(() => {
+                if(txt1) {
+                    txt1.style.opacity = "1";
+                    txt1.style.transform = "scale(1.05)";
+                }
+            }, 800);
+
+            // Fade out "tiduuu"
+            setTimeout(() => {
+                if(txt1) txt1.style.opacity = "0";
+            }, 3800);
+
+            // 2. Fade in "i love you 3000 <3"
+            setTimeout(() => {
+                if(txt2) {
+                    txt2.style.opacity = "1";
+                    txt2.style.transform = "scale(1.05)";
+                }
+            }, 5300);
+
+            // Fade out "i love you 3000 <3"
+            setTimeout(() => {
+                if(txt2) txt2.style.opacity = "0";
+            }, 8300);
+
+            // 3. Fade in final text "I will find you in every universe"
+            setTimeout(() => {
+                if(txt3) {
+                    txt3.style.opacity = "1";
+                    txt3.style.transform = "scale(1.05)";
+                }
+            }, 9800);
+        }
+    </script>
+</body>
+</html>
